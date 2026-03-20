@@ -1,219 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dive Log V5 Firebase</title>
-
-<style>
-body {
-  margin:0;
-  font-family:Arial;
-  color:white;
-  background: linear-gradient(180deg,#021520,#06314a,#0b6f98);
-}
-header {
-  padding:15px;
-  background:rgba(0,0,0,0.4);
-}
-input, textarea {
-  width:100%;
-  padding:10px;
-  border-radius:10px;
-  border:none;
-}
-.app {
-  display:grid;
-  grid-template-columns:300px 1fr;
-}
-.sidebar {
-  background:rgba(255,255,255,0.15);
-  padding:10px;
-}
-.main {padding:15px;}
-.card {
-  background:rgba(255,255,255,0.9);
-  color:black;
-  padding:15px;
-  margin-bottom:10px;
-  border-radius:15px;
-}
-.photo {
-  width:120px;
-  height:120px;
-  object-fit:cover;
-  margin:5px;
-  cursor:pointer;
-  border-radius:10px;
-}
-.viewer {
-  position:fixed;
-  inset:0;
-  background:black;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
-.hidden {display:none;}
-</style>
+  <title>Dive Log V5 Firebase</title>
 </head>
-
 <body>
 
-<header>
-  <h1>Dive Log V5 Firebase</h1>
-</header>
+<h1>Dive Log V5 Firebase</h1>
 
-<div class="app">
+<button onclick="addTrip()">+ Trip</button>
+<input type="file" id="file">
 
-<div class="sidebar">
-  <button onclick="addTrip()">+ Trip</button>
-  <div id="tree"></div>
-</div>
-
-<div class="main">
-
-<div id="empty">Select a dive</div>
-
-<div id="diveView" class="hidden">
-
-<h2 id="title"></h2>
-<p id="path"></p>
-
-<div class="card">
-Site Name
-<input id="site">
-Notes
-<textarea id="notes"></textarea>
-</div>
-
-<div class="card" id="drop">
-Photos (drag here)
-<input type="file" id="file" multiple>
-<div id="photos"></div>
-</div>
-
-</div>
-
-</div>
-</div>
-
-<div id="viewer" class="viewer hidden">
-<img id="vimg">
-</div>
+<div id="tree"></div>
 
 <script type="module">
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-storage.js";
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dive Log V5 Firebase</title>
-
-<style>
-body {
-  margin:0;
-  font-family:Arial;
-  color:white;
-  background: linear-gradient(180deg,#021520,#06314a,#0b6f98);
-}
-header {
-  padding:15px;
-  background:rgba(0,0,0,0.4);
-}
-input, textarea {
-  width:100%;
-  padding:10px;
-  border-radius:10px;
-  border:none;
-}
-.app {
-  display:grid;
-  grid-template-columns:300px 1fr;
-}
-.sidebar {
-  background:rgba(255,255,255,0.15);
-  padding:10px;
-}
-.main {padding:15px;}
-.card {
-  background:rgba(255,255,255,0.9);
-  color:black;
-  padding:15px;
-  margin-bottom:10px;
-  border-radius:15px;
-}
-.photo {
-  width:120px;
-  height:120px;
-  object-fit:cover;
-  margin:5px;
-  cursor:pointer;
-  border-radius:10px;
-}
-.viewer {
-  position:fixed;
-  inset:0;
-  background:black;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
-.hidden {display:none;}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h1>Dive Log V5 Firebase</h1>
-</header>
-
-<div class="app">
-
-<div class="sidebar">
-  <button onclick="addTrip()">+ Trip</button>
-  <div id="tree"></div>
-</div>
-
-<div class="main">
-
-<div id="empty">Select a dive</div>
-
-<div id="diveView" class="hidden">
-
-<h2 id="title"></h2>
-<p id="path"></p>
-
-<div class="card">
-Site Name
-<input id="site">
-Notes
-<textarea id="notes"></textarea>
-</div>
-
-<div class="card" id="drop">
-Photos (drag here)
-<input type="file" id="file" multiple>
-<div id="photos"></div>
-</div>
-
-</div>
-
-</div>
-</div>
-
-<div id="viewer" class="viewer hidden">
-<img id="vimg">
-</div>
-
-<script type="module">
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-storage.js";
@@ -232,33 +31,33 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 
 let data = { trips: [] };
-let sel = null;
 
-async function load() {
+async function load(){
   const trips = await getDocs(collection(db,"trips"));
-  data.trips = trips.docs.map(d=>({...d.data(),id:d.id,dates:[]}));
+  data.trips = trips.docs.map(d=>({...d.data(), id:d.id}));
   render();
 }
 
-function render() {
+function render(){
+  const tree = document.getElementById("tree");
   tree.innerHTML="";
   data.trips.forEach(t=>{
-    let el=document.createElement("div");
-    el.innerHTML=`<b>${t.name}</b>`;
+    const el = document.createElement("div");
+    el.innerHTML = `<b>${t.name}</b>`;
     tree.appendChild(el);
   });
 }
 
-async function addTrip() {
+async function addTrip(){
   let name = prompt("Trip?");
-  if(!name)return;
+  if(!name) return;
   await addDoc(collection(db,"trips"),{name});
   load();
 }
 
-file.onchange = async e=>{
-  let f=e.target.files[0];
-  if(!f)return;
+document.getElementById("file").onchange = async e=>{
+  let f = e.target.files[0];
+  if(!f) return;
 
   let r = ref(storage,"photos/"+Date.now());
   await uploadBytes(r,f);
@@ -268,55 +67,6 @@ file.onchange = async e=>{
 };
 
 load();
-
-</script>
-
-</body>
-</html>
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const storage = getStorage(app);
-
-let data = { trips: [] };
-let sel = null;
-
-async function load() {
-  const trips = await getDocs(collection(db,"trips"));
-  data.trips = trips.docs.map(d=>({...d.data(),id:d.id,dates:[]}));
-  render();
-}
-
-function render() {
-  tree.innerHTML="";
-  data.trips.forEach(t=>{
-    let el=document.createElement("div");
-    el.innerHTML=`<b>${t.name}</b>`;
-    tree.appendChild(el);
-  });
-}
-
-async function addTrip() {
-  let name = prompt("Trip?");
-  if(!name)return;
-  await addDoc(collection(db,"trips"),{name});
-  load();
-}
-
-file.onchange = async e=>{
-  let f=e.target.files[0];
-  if(!f)return;
-
-  let r = ref(storage,"photos/"+Date.now());
-  await uploadBytes(r,f);
-  let url = await getDownloadURL(r);
-
-  alert("Uploaded to Firebase!");
-};
-
-load();
-
 </script>
 
 </body>

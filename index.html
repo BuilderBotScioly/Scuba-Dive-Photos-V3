@@ -1,73 +1,23 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Dive Log V5 Firebase</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEST PAGE</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b4d6e;
+      color: white;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    h1 { font-size: 48px; }
+  </style>
 </head>
-<body style="margin:0; font-family:Arial; background:linear-gradient(#021e3a,#0b4d6e); color:white;">
-
-<h1 style="padding:20px;">Dive Log V5 Firebase</h1>
-
-<button onclick="addTrip()" style="margin:20px;">+ Trip</button>
-<input type="file" id="file">
-
-<div id="tree" style="padding:20px;"></div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-storage.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDs50zct699WW4kBQTj_HWCBvltRh45xs0",
-  authDomain: "scuba-diving-photos-3424b.firebaseapp.com",
-  projectId: "scuba-diving-photos-3424b",
-  storageBucket: "scuba-diving-photos-3424b.appspot.com",
-  messagingSenderId: "440615290453",
-  appId: "1:440615290453:web:f0f2ca66eb4ba99c72b6dc"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const storage = getStorage(app);
-
-let data = { trips: [] };
-
-async function load(){
-  const trips = await getDocs(collection(db,"trips"));
-  data.trips = trips.docs.map(d=>({...d.data(), id:d.id}));
-  render();
-}
-
-function render(){
-  const tree = document.getElementById("tree");
-  tree.innerHTML="";
-  data.trips.forEach(t=>{
-    const el = document.createElement("div");
-    el.innerHTML = `<b>${t.name}</b>`;
-    tree.appendChild(el);
-  });
-}
-
-async function addTrip(){
-  let name = prompt("Trip?");
-  if(!name) return;
-  await addDoc(collection(db,"trips"),{name});
-  load();
-}
-
-document.getElementById("file").onchange = async e=>{
-  let f = e.target.files[0];
-  if(!f) return;
-
-  let r = ref(storage,"photos/"+Date.now());
-  await uploadBytes(r,f);
-  let url = await getDownloadURL(r);
-
-  alert("Uploaded to Firebase!");
-};
-
-load();
-</script>
-
+<body>
+  <h1>THIS IS THE NEW FILE</h1>
 </body>
 </html>
